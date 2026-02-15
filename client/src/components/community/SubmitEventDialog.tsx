@@ -1,3 +1,4 @@
+// Dialog for submitting community events - same two-step pattern as reviews and questions
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -51,6 +52,7 @@ export default function SubmitEventDialog() {
     setRecaptchaToken("");
   };
 
+  // Formats the date into a human-readable string like "Sat, Feb 15 • 10:00 AM"
   const eventMutation = useMutation({
     mutationFn: async () => {
       const dateObj = new Date(date);
@@ -85,6 +87,7 @@ export default function SubmitEventDialog() {
     },
   });
 
+  // Basic validation before going to the captcha step
   const handleNext = () => {
     if (!title.trim()) {
       toast({ title: "Title required", description: "Please enter an event title.", variant: "destructive" });
@@ -123,6 +126,7 @@ export default function SubmitEventDialog() {
         </DialogHeader>
 
         <div className="grid gap-6 py-4">
+          {/* Step 1: Event details form */}
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-left-4">
               <div className="space-y-2">
@@ -193,6 +197,7 @@ export default function SubmitEventDialog() {
             </div>
           )}
 
+          {/* Step 2: reCAPTCHA verification */}
           {step === 2 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
               <div className="bg-primary/5 border border-primary/10 rounded-xl p-6 text-center space-y-4">

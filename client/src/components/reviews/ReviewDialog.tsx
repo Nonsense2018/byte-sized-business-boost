@@ -1,3 +1,4 @@
+// Two-step review dialog: Step 1 = write your review, Step 2 = reCAPTCHA verification
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -35,6 +36,7 @@ export default function ReviewDialog({ businessName, businessId }: ReviewDialogP
   const [userName, setUserName] = useState("");
   const [recaptchaToken, setRecaptchaToken] = useState("");
 
+  // Clears all form fields when the dialog closes
   const resetForm = () => {
     setStep(1);
     setRating(0);
@@ -45,6 +47,7 @@ export default function ReviewDialog({ businessName, businessId }: ReviewDialogP
     setRecaptchaToken("");
   };
 
+  // Sends the review to the API with the reCAPTCHA token for verification
   const reviewMutation = useMutation({
     mutationFn: async () => {
       await apiRequest("POST", `/api/businesses/${businessId}/reviews`, {
@@ -58,6 +61,7 @@ export default function ReviewDialog({ businessName, businessId }: ReviewDialogP
       });
     },
     onSuccess: () => {
+      // Invalidate both reviews and businesses cache so the new review count shows up
       queryClient.invalidateQueries({ queryKey: [`/api/businesses/${businessId}/reviews`] });
       queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
       toast({
@@ -76,6 +80,7 @@ export default function ReviewDialog({ businessName, businessId }: ReviewDialogP
     },
   });
 
+  // Validates rating and text before moving to the captcha step
   const handleNext = () => {
     if (rating === 0) {
       toast({
@@ -124,8 +129,10 @@ export default function ReviewDialog({ businessName, businessId }: ReviewDialogP
         </DialogHeader>
         
         <div className="grid gap-6 py-4">
+          {/* Step 1: Rating, name, review text, and optional email */}
           {step === 1 && (
             <div className="space-y-6 animate-in fade-in slide-in-from-left-4">
+              {/* Interactive star rating - highlights stars on hover */}
               <div className="flex flex-col items-center gap-2">
                 <Label>Your Rating</Label>
                 <div className="flex gap-1">
@@ -188,6 +195,7 @@ export default function ReviewDialog({ businessName, businessId }: ReviewDialogP
             </div>
           )}
 
+          {/* Step 2: reCAPTCHA verification before submitting */}
           {step === 2 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
               <div className="bg-primary/5 border border-primary/10 rounded-xl p-6 text-center space-y-4">

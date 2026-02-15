@@ -1,3 +1,5 @@
+// Interactive map component using Leaflet (open-source alternative to Google Maps)
+// Shows business locations as pins with popups containing a preview and link
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import type { Business } from "@shared/schema";
 import { Link } from "wouter";
@@ -6,6 +8,7 @@ import { Icon } from "leaflet";
 import { useEffect } from 'react';
 
 // Fix for default Leaflet marker icons not loading correctly in React
+// Without this, the pin images would be broken/missing
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -17,7 +20,7 @@ Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
-// Default to Modesto, CA
+// Default center coordinates for our project - Modesto, CA
 const MODESTO_COORDS: [number, number] = [37.6391, -120.9969];
 
 interface MapComponentProps {
@@ -26,7 +29,7 @@ interface MapComponentProps {
   zoom?: number;
 }
 
-// Helper component to update view when businesses change
+// Helper component to update the map view when the list of businesses changes
 function MapUpdater({ center, zoom }: { center: [number, number], zoom: number }) {
   const map = useMap();
   useEffect(() => {
@@ -36,7 +39,7 @@ function MapUpdater({ center, zoom }: { center: [number, number], zoom: number }
 }
 
 export default function MapComponent({ businesses, className, zoom = 13 }: MapComponentProps) {
-  // Determine center. If single business, use its coords. If multiple (or 0), use Modesto default.
+  // If showing a single business, center on it; otherwise default to Modesto center
   const center: [number, number] = businesses.length === 1 
     ? [businesses[0].lat, businesses[0].lng] 
     : MODESTO_COORDS;
@@ -49,6 +52,7 @@ export default function MapComponent({ businesses, className, zoom = 13 }: MapCo
         scrollWheelZoom={false} 
         style={{ width: '100%', height: '100%' }}
       >
+        {/* OpenStreetMap tiles - free and no API key needed */}
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -56,6 +60,7 @@ export default function MapComponent({ businesses, className, zoom = 13 }: MapCo
         
         <MapUpdater center={center} zoom={zoom} />
 
+        {/* Drop a pin for each business with a clickable popup */}
         {businesses.map((business) => (
           <Marker 
             key={business.id} 

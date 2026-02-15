@@ -18,6 +18,7 @@ interface QuestionWithAnswerCount extends Question {
   answerCount: number;
 }
 
+// Individual Q&A card - expands to show answers and a form to post your own
 function QuestionCard({ q, liked, onLike }: { q: QuestionWithAnswerCount; liked: boolean; onLike: () => void }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -25,11 +26,13 @@ function QuestionCard({ q, liked, onLike }: { q: QuestionWithAnswerCount; liked:
   const [answerText, setAnswerText] = useState("");
   const [answerAuthor, setAnswerAuthor] = useState("");
 
+  // Only fetches answers when the card is expanded (enabled: expanded) to save bandwidth
   const { data: answers = [], isLoading: answersLoading } = useQuery<Answer[]>({
     queryKey: [`/api/questions/${q.id}/answers`],
     enabled: expanded,
   });
 
+  // Mutation for posting a new answer to this question
   const answerMutation = useMutation({
     mutationFn: async () => {
       await apiRequest("POST", `/api/questions/${q.id}/answers`, {
@@ -89,6 +92,7 @@ function QuestionCard({ q, liked, onLike }: { q: QuestionWithAnswerCount; liked:
             </Badge>
           ))}
         </div>
+        {/* Answer count toggle and like button */}
         <div className="flex items-center gap-4 text-xs text-muted-foreground border-t pt-3">
           <button
             className="flex items-center gap-1 hover:text-primary transition-colors"
@@ -109,6 +113,7 @@ function QuestionCard({ q, liked, onLike }: { q: QuestionWithAnswerCount; liked:
           </button>
         </div>
 
+        {/* Expandable answers section - slides in with animation */}
         {expanded && (
           <div className="mt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
             {answersLoading ? (
@@ -138,6 +143,7 @@ function QuestionCard({ q, liked, onLike }: { q: QuestionWithAnswerCount; liked:
               <p className="text-sm text-muted-foreground text-center py-2">No answers yet. Be the first to respond!</p>
             )}
 
+            {/* Answer submission form */}
             <div className="border-t pt-3 space-y-2">
               <Input
                 placeholder="Your name (optional)"
@@ -176,6 +182,7 @@ export default function Community() {
   const queryClient = useQueryClient();
   const { isLiked, toggleLike } = useLikes();
 
+  // Fetch events and questions from the API
   const { data: events = [], isLoading: eventsLoading } = useQuery<Event[]>({
     queryKey: ["/api/events"],
   });
@@ -184,11 +191,14 @@ export default function Community() {
     queryKey: ["/api/questions"],
   });
 
+  // Like/unlike mutation with optimistic updates
+  // We update the UI immediately then sync with the server, and roll back if it fails
   const likeMutation = useMutation({
     mutationFn: async (questionId: number) => {
       const wasLiked = isLiked(questionId);
       toggleLike(questionId);
 
+      // Optimistically update the like count in the cache right away
       queryClient.setQueryData<QuestionWithAnswerCount[]>(["/api/questions"], (old) =>
         old?.map((q) =>
           q.id === questionId
@@ -204,6 +214,7 @@ export default function Community() {
           await apiRequest("POST", `/api/questions/${questionId}/like`);
         }
       } catch (err) {
+        // Roll back the optimistic update if the server request fails
         toggleLike(questionId);
         queryClient.setQueryData<QuestionWithAnswerCount[]>(["/api/questions"], (old) =>
           old?.map((q) =>
@@ -231,6 +242,7 @@ export default function Community() {
         </div>
       </div>
 
+      {/* Two-column layout: events on the left (wider), Q&A on the right */}
       <div className="grid lg:grid-cols-3 gap-8">
         
         <div className="lg:col-span-2 space-y-8">
@@ -239,6 +251,7 @@ export default function Community() {
             <Button variant="outline">View All</Button>
           </div>
 
+          {/* Events grid with loading skeletons */}
           {eventsLoading ? (
             <div className="grid sm:grid-cols-2 gap-6">
               {[1, 2, 3].map((i) => (
@@ -274,6 +287,7 @@ export default function Community() {
             </div>
           )}
 
+          {/* Call-to-action banner for submitting events */}
           <div className="bg-primary/5 rounded-2xl p-8 border border-primary/10">
             <div className="flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
               <div className="bg-primary/10 p-4 rounded-full">
@@ -288,6 +302,7 @@ export default function Community() {
           </div>
         </div>
 
+        {/* Q&A sidebar */}
         <div className="space-y-6">
           <div className="flex justify-between items-center">
             <h2 className="text-2xl font-serif font-bold">Local Q&A</h2>

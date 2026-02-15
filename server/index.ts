@@ -1,3 +1,4 @@
+// Main server entry point - sets up Express, middleware, and starts listening
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
@@ -6,12 +7,15 @@ import { createServer } from "http";
 const app = express();
 const httpServer = createServer(app);
 
+// Extending the IncomingMessage type so we can store the raw request body
+// Needed for things like webhook signature verification
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
   }
 }
 
+// Parse JSON request bodies and also save the raw buffer
 app.use(
   express.json({
     verify: (req, _res, buf) => {
@@ -22,6 +26,7 @@ app.use(
 
 app.use(express.urlencoded({ extended: false }));
 
+// Custom logging function - formats timestamps nicely so server logs are easy to read
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
     hour: "numeric",
@@ -33,6 +38,8 @@ export function log(message: string, source = "express") {
   console.log(`${formattedTime} [${source}] ${message}`);
 }
 
+// Request logging middleware - tracks how long each API request takes
+// Only logs /api routes so we don't spam the console with static file requests
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -62,6 +69,7 @@ app.use((req, res, next) => {
 (async () => {
   await registerRoutes(httpServer, app);
 
+  // Global error handler - catches any unhandled errors from route handlers
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";

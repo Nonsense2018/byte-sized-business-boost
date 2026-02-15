@@ -1,7 +1,10 @@
+// Seed script - populates the database with sample data for Modesto local businesses
+// Run this once to set up the initial data so the app isn't empty when you first load it
 import { db } from "./db";
 import { businesses, events, questions } from "@shared/schema";
 
 async function seed() {
+  // Check if we already have data so we don't duplicate everything on re-runs
   const existingBusinesses = await db.select().from(businesses);
   if (existingBusinesses.length > 0) {
     console.log("Database already seeded, skipping...");
@@ -10,6 +13,8 @@ async function seed() {
 
   console.log("Seeding database...");
 
+  // These are all real businesses and places in Modesto, CA
+  // Some use Unsplash images as placeholders, others use local images we took
   await db.insert(businesses).values([
     {
       name: "Commonwealth",
@@ -122,6 +127,7 @@ async function seed() {
     },
   ]);
 
+  // Sample events to show on the community page
   await db.insert(events).values([
     {
       title: "Downtown Farmers Market",
@@ -146,6 +152,7 @@ async function seed() {
     },
   ]);
 
+  // A few starter questions so the community page doesn't look empty
   await db.insert(questions).values([
     {
       author: "Sarah M.",

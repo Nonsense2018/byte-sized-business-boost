@@ -1,3 +1,5 @@
+// Three-step dialog for listing a new business:
+// Step 1: Fill out business info → Step 2: reCAPTCHA check → Step 3: Confirmation + publish
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -55,6 +57,8 @@ export default function BusinessListingDialog() {
     setRecaptchaToken("");
   };
 
+  // Submits the new business listing to the API
+  // Default coords are set to Modesto center since we don't have a geocoding API yet
   const businessMutation = useMutation({
     mutationFn: async () => {
       await apiRequest("POST", "/api/businesses", {
@@ -103,6 +107,7 @@ export default function BusinessListingDialog() {
     setStep(3);
   };
 
+  // Progress bar labels for the three steps
   const stepLabels = ["Business Info", "Bot Check", "Confirmed"];
 
   return (
@@ -120,6 +125,7 @@ export default function BusinessListingDialog() {
           </DialogDescription>
         </DialogHeader>
 
+        {/* Step progress indicator */}
         <div className="flex gap-1 mb-2">
           {stepLabels.map((label, i) => (
             <div key={label} className="flex-1 text-center">
@@ -132,6 +138,7 @@ export default function BusinessListingDialog() {
         </div>
 
         <div className="py-4">
+          {/* Step 1: Business information form */}
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
               <div className="space-y-2">
@@ -214,6 +221,7 @@ export default function BusinessListingDialog() {
             </div>
           )}
 
+          {/* Step 2: reCAPTCHA verification */}
           {step === 2 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
               <div className="bg-primary/5 border border-primary/10 rounded-xl p-6 text-center space-y-4">
@@ -239,6 +247,7 @@ export default function BusinessListingDialog() {
             </div>
           )}
 
+          {/* Step 3: Success confirmation with a summary of what the listing includes */}
           {step === 3 && (
             <div className="text-center space-y-4 py-4 animate-in fade-in zoom-in duration-300">
               <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto">

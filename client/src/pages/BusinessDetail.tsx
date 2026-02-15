@@ -29,6 +29,7 @@ import MapComponent from "@/components/ui/MapComponent";
 import { Textarea } from "@/components/ui/textarea";
 import { useFavorites } from "@/hooks/useFavorites";
 
+// Separate component for each review card - handles displaying replies and the reply form
 function ReviewCard({ review, replyingTo, setReplyingTo, replyText, setReplyText, replyAuthor, setReplyAuthor, handleReplySubmit, replyMutation }: {
   review: Review;
   replyingTo: number | null;
@@ -40,6 +41,7 @@ function ReviewCard({ review, replyingTo, setReplyingTo, replyText, setReplyText
   handleReplySubmit: (reviewId: number) => void;
   replyMutation: any;
 }) {
+  // Fetches replies for this specific review from the API
   const { data: reviewReplies = [] } = useQuery<ReplyType[]>({
     queryKey: ["replies", review.id],
     queryFn: async () => {
@@ -62,6 +64,7 @@ function ReviewCard({ review, replyingTo, setReplyingTo, replyText, setReplyText
               <div className="text-xs text-muted-foreground">{review.date}</div>
             </div>
           </div>
+          {/* Star rating display - fills in stars up to the review's rating */}
           <div className="flex">
             {[1, 2, 3, 4, 5].map((star) => (
               <Star
@@ -73,6 +76,7 @@ function ReviewCard({ review, replyingTo, setReplyingTo, replyText, setReplyText
         </div>
         <p className="text-muted-foreground mb-4">{review.text}</p>
 
+        {/* Threaded replies - shown indented with a left border to look like a conversation */}
         {reviewReplies.length > 0 && (
           <div className="ml-6 border-l-2 border-primary/10 pl-4 space-y-3 mb-4">
             {reviewReplies.map((r) => (
@@ -96,6 +100,7 @@ function ReviewCard({ review, replyingTo, setReplyingTo, replyText, setReplyText
           </Button>
         </div>
 
+        {/* Reply form - only shows when user clicks the Reply button */}
         {replyingTo === review.id && (
           <div className="mt-4 space-y-2 animate-in fade-in slide-in-from-top-2">
             <Input
@@ -129,6 +134,7 @@ function ReviewCard({ review, replyingTo, setReplyingTo, replyText, setReplyText
 }
 
 export default function BusinessDetail() {
+  // Gets the business ID from the URL params (e.g. /business/3 -> id = 3)
   const [, params] = useRoute("/business/:id");
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -139,6 +145,7 @@ export default function BusinessDetail() {
 
   const businessId = params?.id ? Number(params.id) : 0;
 
+  // Fetch the business details and its reviews in parallel
   const { data: business, isLoading: businessLoading } = useQuery<Business>({
     queryKey: [`/api/businesses/${businessId}`],
     enabled: businessId > 0,
@@ -149,6 +156,7 @@ export default function BusinessDetail() {
     enabled: businessId > 0,
   });
 
+  // Loading skeleton while we wait for the API
   if (businessLoading) {
     return (
       <div className="min-h-screen bg-background animate-in fade-in duration-500 pb-20">
@@ -172,6 +180,7 @@ export default function BusinessDetail() {
 
   const isSaved = isFavorite(business.id);
 
+  // Toggles favorite and shows a toast notification
   const handleSave = () => {
     toggleFavorite(business.id);
     toast({
@@ -188,6 +197,7 @@ export default function BusinessDetail() {
     });
   };
 
+  // Mutation for posting a reply to a review - invalidates the cache so new reply shows up
   const replyMutation = useMutation({
     mutationFn: async (reviewId: number) => {
       await apiRequest("POST", `/api/reviews/${reviewId}/replies`, {
@@ -230,7 +240,7 @@ export default function BusinessDetail() {
 
   return (
     <div className="min-h-screen bg-background animate-in fade-in duration-500 pb-20">
-      {/* Hero Image */}
+      {/* Hero Image - big banner photo at the top with a gradient fade */}
       <div className="relative h-[40vh] w-full overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
         <img 
@@ -240,10 +250,11 @@ export default function BusinessDetail() {
         />
       </div>
 
+      {/* Content overlaps the hero image with negative margin - gives it that modern card-over-image look */}
       <div className="container mx-auto px-4 -mt-20 relative z-20">
         <div className="grid lg:grid-cols-3 gap-8">
           
-          {/* Main Content */}
+          {/* Main Content - takes up 2/3 of the grid */}
           <div className="lg:col-span-2 space-y-8">
             {/* Header Card */}
             <Card className="border-none shadow-lg">
@@ -276,6 +287,7 @@ export default function BusinessDetail() {
                     </div>
                   </div>
 
+                  {/* Save and share buttons */}
                   <div className="flex gap-2">
                     <Button variant="outline" size="icon" onClick={handleSave} data-testid="button-save-business">
                       <Heart className={`w-5 h-5 ${isSaved ? "fill-red-500 text-red-500" : ""}`} />
@@ -288,6 +300,7 @@ export default function BusinessDetail() {
 
                 <Separator className="my-6" />
 
+                {/* Contact info and hours side by side */}
                 <div className="grid sm:grid-cols-2 gap-6 text-sm">
                   <div className="space-y-4">
                     <h3 className="font-serif font-bold text-lg">Contact & Location</h3>
@@ -329,7 +342,7 @@ export default function BusinessDetail() {
               </p>
             </div>
 
-            {/* Reviews Section */}
+            {/* Reviews Section - lists all reviews with the option to write a new one */}
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-serif font-bold">Reviews</h2>
@@ -361,9 +374,9 @@ export default function BusinessDetail() {
             </div>
           </div>
 
-          {/* Sidebar */}
+          {/* Sidebar - deal card and map */}
           <div className="space-y-6">
-            {/* Deal Card */}
+            {/* Deal Card - styled like a coupon with a dashed line and scissors icon */}
             {business.deal && (
               <Card className="bg-primary text-primary-foreground border-none overflow-hidden relative">
                 <div className="absolute -right-8 -top-8 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
@@ -389,7 +402,7 @@ export default function BusinessDetail() {
               </Card>
             )}
 
-            {/* Map Placeholder */}
+            {/* Map showing this business's location */}
             <Card className="overflow-hidden border-none shadow-md h-auto">
                <MapComponent businesses={[business]} className="w-full h-64 rounded-t-lg rounded-b-none" />
               <CardContent className="p-4">

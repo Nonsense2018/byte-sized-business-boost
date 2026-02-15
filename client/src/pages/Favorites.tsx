@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
 export default function Favorites() {
+  // Gets the list of favorited business IDs from localStorage
   const { favorites } = useFavorites();
 
+  // We fetch ALL businesses and then filter to just the favorited ones
+  // This way we don't need a separate API endpoint for favorites
   const { data: businesses = [], isLoading } = useQuery<Business[]>({
     queryKey: ["/api/businesses"],
   });
@@ -37,6 +40,7 @@ export default function Favorites() {
           ))}
         </div>
       ) : (
+        // Empty state - shown when the user hasn't favorited anything yet
         <div className="text-center py-20 bg-card/50 rounded-xl border border-dashed">
           <Heart className="w-12 h-12 mx-auto text-muted-foreground/40 mb-4" />
           <h3 className="text-xl font-serif font-bold text-muted-foreground mb-2">

@@ -1,3 +1,4 @@
+// Top navigation bar - stays fixed at the top of the page with a blur effect
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Store, User, Heart, Menu, X } from "lucide-react";
@@ -10,6 +11,7 @@ export default function Navbar() {
   const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
 
+  // Navigation links - easy to add more pages here if needed
   const NavLinks = [
     { href: "/", label: "Home" },
     { href: "/discover", label: "Discover" },
@@ -29,7 +31,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Nav - highlights the current page with an underline */}
         <div className="hidden md:flex items-center gap-8">
           {NavLinks.map((link) => (
             <Link
@@ -47,7 +49,7 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* Actions */}
+        {/* Actions - favorites link and list business button */}
         <div className="hidden md:flex items-center gap-4">
           <Link href="/favorites">
             <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary" data-testid="link-favorites">
@@ -57,7 +59,7 @@ export default function Navbar() {
           <BusinessListingDialog />
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Menu - uses a slide-out sheet on smaller screens */}
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger asChild className="md:hidden">
             <Button variant="ghost" size="icon">

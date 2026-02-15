@@ -1,3 +1,4 @@
+// Reusable business card component - used on the Discover page and Favorites page
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export default function BusinessCard({ business }: BusinessCardProps) {
               alt={business.name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
+            {/* Category badge + verified badge overlay on the image */}
             <div className="absolute top-3 left-3 flex gap-2">
               <Badge variant="secondary" className="bg-background/90 backdrop-blur-sm text-foreground font-medium shadow-sm">
                 {business.category}
@@ -33,6 +35,7 @@ export default function BusinessCard({ business }: BusinessCardProps) {
                 </Badge>
               )}
             </div>
+            {/* Heart button - uses e.preventDefault() so clicking it doesn't navigate to the detail page */}
             <Button
               variant="ghost"
               size="icon"
@@ -76,6 +79,7 @@ export default function BusinessCard({ business }: BusinessCardProps) {
             </div>
           </CardContent>
 
+          {/* Deal banner at the bottom - only renders if the business has an active deal */}
           {business.deal && (
             <CardFooter className="p-5 pt-0 mt-auto">
               <div className="w-full bg-secondary/10 border border-secondary/20 border-dashed p-2.5 rounded-lg flex items-center gap-2.5 text-secondary-foreground text-sm font-medium">

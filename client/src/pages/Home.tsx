@@ -11,15 +11,18 @@ import type { Business } from "@shared/schema";
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
 
+  // Fetches all businesses from the API - React Query caches this so we don't refetch every render
   const { data: businesses = [] } = useQuery<Business[]>({
     queryKey: ["/api/businesses"],
   });
 
+  // Dynamically counts how many businesses are in each category for the category cards
   const categories = useMemo(() => {
     const counts: Record<string, number> = {};
     businesses.forEach((b) => {
       counts[b.category] = (counts[b.category] || 0) + 1;
     });
+    // Maps each category to a fun emoji icon
     const iconMap: Record<string, string> = {
       Food: "🍕",
       Retail: "🛍️",
@@ -34,6 +37,7 @@ export default function Home() {
     }));
   }, [businesses]);
 
+  // Grabs the top 3 highest-rated businesses to feature on the homepage
   const featured = useMemo(() => {
     return [...businesses]
       .sort((a, b) => b.rating - a.rating)
@@ -42,7 +46,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background font-sans">
-      {/* Hero Section */}
+      {/* Hero Section - the big intro banner at the top of the page */}
       <section className="relative pt-32 pb-20 px-4 overflow-hidden">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-accent/20 rounded-l-[100px] -z-10 blur-3xl" />
         
@@ -64,6 +68,7 @@ export default function Home() {
               Connect with unique local businesses, uncover hidden gems, and unlock exclusive deals right in your neighborhood.
             </p>
 
+            {/* Search bar + explore button - search doesn't filter here, just for show on the landing */}
             <div className="flex flex-col sm:flex-row gap-4 max-w-xl">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5" />
@@ -82,6 +87,7 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Hero image with a slight rotation effect - looks cool when you hover */}
           <div className="relative animate-in slide-in-from-right duration-700 delay-200 hidden lg:block">
             <div className="relative z-10 rounded-2xl overflow-hidden shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
               <img 
@@ -97,7 +103,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Categories Section */}
+      {/* Categories Section - shows category cards with counts pulled from the database */}
       <section className="py-20 bg-card/50">
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-end mb-12">
@@ -132,7 +138,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured Section */}
+      {/* Featured Section - displays the top 3 businesses sorted by rating */}
       <section className="py-20 container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <h2 className="text-4xl font-serif font-bold mb-4">Local Favorites</h2>
@@ -168,6 +174,7 @@ export default function Home() {
                     <span>{business.reviewCount} reviews</span>
                   </div>
                   
+                  {/* Only shows the deal badge if the business actually has a deal */}
                   {business.deal && (
                     <div className="bg-secondary/10 text-secondary-foreground border border-secondary/20 p-3 rounded-lg text-sm font-medium flex items-center gap-2">
                       <span className="text-lg">🏷️</span>

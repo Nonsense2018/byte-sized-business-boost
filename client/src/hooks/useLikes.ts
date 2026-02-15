@@ -1,7 +1,10 @@
+// Custom hook for tracking which community questions the user has liked
+// Same localStorage pattern as useFavorites - keeps likes persistent across sessions
 import { useState, useEffect, useCallback } from "react";
 
 const STORAGE_KEY = "bsbb_liked_questions";
 
+// Reads liked question IDs from localStorage
 function getLiked(): number[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -11,6 +14,7 @@ function getLiked(): number[] {
   }
 }
 
+// Shared listener set so all components stay in sync (same pattern as useFavorites)
 const listeners = new Set<() => void>();
 
 function notifyListeners() {
@@ -26,6 +30,7 @@ export function useLikes() {
     return () => { listeners.delete(update); };
   }, []);
 
+  // Toggles like status and returns the new state (true = now liked, false = unliked)
   const toggleLike = useCallback((questionId: number) => {
     const current = getLiked();
     const isLiked = current.includes(questionId);

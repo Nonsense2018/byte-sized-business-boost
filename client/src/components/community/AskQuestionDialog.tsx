@@ -1,3 +1,5 @@
+// Dialog for asking a new question in the community Q&A section
+// Uses the same two-step flow as reviews: fill out form -> verify with reCAPTCHA
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,6 +30,7 @@ export default function AskQuestionDialog() {
   const [author, setAuthor] = useState("");
   const [recaptchaToken, setRecaptchaToken] = useState("");
 
+  // Posts the question to our API - splits comma-separated tags into an array
   const questionMutation = useMutation({
     mutationFn: async () => {
       const tagArray = tags
@@ -110,6 +113,7 @@ export default function AskQuestionDialog() {
         </DialogHeader>
 
         <div className="grid gap-6 py-4">
+          {/* Step 1: Name, question text, and optional tags */}
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-left-4">
               <div className="space-y-2">
@@ -147,6 +151,7 @@ export default function AskQuestionDialog() {
             </div>
           )}
 
+          {/* Step 2: reCAPTCHA bot check */}
           {step === 2 && (
             <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
               <div className="bg-primary/5 border border-primary/10 rounded-xl p-6 text-center space-y-4">

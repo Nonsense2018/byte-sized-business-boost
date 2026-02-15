@@ -1,5 +1,8 @@
+// Google reCAPTCHA v2 widget component
+// We use this to prevent spam on reviews, questions, events, and business listings
 import { useEffect, useRef, useCallback } from "react";
 
+// TypeScript needs to know about the grecaptcha object on window
 declare global {
   interface Window {
     grecaptcha: {
@@ -24,6 +27,7 @@ interface ReCaptchaProps {
   size?: "normal" | "compact";
 }
 
+// Falls back to Google's test key if no env variable is set (test key always passes)
 const SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
 
 export default function ReCaptcha({ onVerify, onExpire, theme = "light", size = "normal" }: ReCaptchaProps) {
@@ -39,6 +43,8 @@ export default function ReCaptcha({ onVerify, onExpire, theme = "light", size = 
     onExpire?.();
   }, [onExpire]);
 
+  // Renders the reCAPTCHA widget once the Google script is loaded
+  // Uses refs to prevent double-rendering in React strict mode
   useEffect(() => {
     if (renderedRef.current || !containerRef.current) return;
 
@@ -58,6 +64,7 @@ export default function ReCaptcha({ onVerify, onExpire, theme = "light", size = 
       }
     };
 
+    // If grecaptcha is already loaded, render right away; otherwise poll until it's ready
     const g = window.grecaptcha;
     if (g && typeof g.render === "function") {
       g.ready(renderWidget);
@@ -73,6 +80,7 @@ export default function ReCaptcha({ onVerify, onExpire, theme = "light", size = 
     }
   }, [handleVerify, handleExpire, theme, size]);
 
+  // Cleanup on unmount so the widget can be re-rendered if the component remounts
   useEffect(() => {
     return () => {
       renderedRef.current = false;

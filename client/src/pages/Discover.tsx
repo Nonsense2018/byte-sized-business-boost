@@ -25,15 +25,19 @@ import { Separator } from "@/components/ui/separator";
 import MapComponent from "@/components/ui/MapComponent";
 
 export default function Discover() {
+  // State for all our filter/sort controls
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<"rating" | "reviews" | "name">("rating");
 
+  // Pulls all businesses from the API - React Query handles caching automatically
   const { data: businesses = [], isLoading } = useQuery<Business[]>({
     queryKey: ["/api/businesses"],
   });
 
+  // This useMemo recalculates filtered + sorted businesses whenever the search/filters change
+  // It checks name/description match, category match, and minimum rating all at once
   const filteredBusinesses = useMemo(() => {
     return businesses
       .filter((b) => {
@@ -61,7 +65,7 @@ export default function Discover() {
   return (
     <div className="container mx-auto px-4 py-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row gap-8">
-        {/* Sidebar Filters - Desktop */}
+        {/* Sidebar Filters - only visible on desktop, mobile uses the Sheet below */}
         <aside className="hidden md:block w-64 space-y-8 flex-shrink-0">
           <div>
             <h3 className="font-serif font-bold text-xl mb-4 text-primary">Filters</h3>
@@ -98,7 +102,7 @@ export default function Discover() {
               
               <Separator />
 
-              {/* Rating */}
+              {/* Min rating filter dropdown */}
               <div className="space-y-3">
                 <Label className="text-base font-semibold">Min Rating</Label>
                 <Select onValueChange={(v) => setMinRating(Number(v))}>
@@ -134,6 +138,7 @@ export default function Discover() {
               </div>
               
               <div className="flex items-center gap-2 w-full sm:w-auto">
+                {/* Mobile filter sheet - slides in from the left on small screens */}
                 <Sheet>
                   <SheetTrigger asChild>
                     <Button variant="outline" className="md:hidden w-full sm:w-auto">
@@ -164,6 +169,7 @@ export default function Discover() {
                   </SheetContent>
                 </Sheet>
 
+                {/* Sort dropdown - works on both mobile and desktop */}
                 <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
                   <SelectTrigger className="w-full sm:w-[180px]">
                     <ArrowUpDown className="w-4 h-4 mr-2" />
@@ -179,6 +185,7 @@ export default function Discover() {
             </div>
           </div>
 
+          {/* Loading skeleton while data is being fetched */}
           {isLoading ? (
             <div className="space-y-6">
               <div className="w-full h-[300px] md:h-[400px] bg-muted animate-pulse rounded-xl" />
@@ -190,10 +197,10 @@ export default function Discover() {
             </div>
           ) : (
             <>
-              {/* Map View */}
+              {/* Map View - shows pins for all filtered businesses using Leaflet */}
               <MapComponent businesses={filteredBusinesses} className="w-full h-[300px] md:h-[400px]" />
 
-              {/* Results Grid */}
+              {/* Results Grid - renders a BusinessCard for each matching business */}
               {filteredBusinesses.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredBusinesses.map((business) => (
