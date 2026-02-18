@@ -3,6 +3,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { seedDatabase } from "./seed";
 
 const app = express();
 const httpServer = createServer(app);
@@ -67,6 +68,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Auto-seed the database on startup so production isn't empty
+  await seedDatabase();
+
   await registerRoutes(httpServer, app);
 
   // Global error handler - catches any unhandled errors from route handlers

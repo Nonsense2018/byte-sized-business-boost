@@ -3,7 +3,8 @@
 import { db } from "./db";
 import { businesses, events, questions } from "@shared/schema";
 
-async function seed() {
+// Extracted into a reusable function so the server can call it on startup too
+export async function seedDatabase() {
   // Check if we already have data so we don't duplicate everything on re-runs
   const existingBusinesses = await db.select().from(businesses);
   if (existingBusinesses.length > 0) {
@@ -180,4 +181,3 @@ async function seed() {
   console.log("Database seeded successfully!");
 }
 
-seed().catch(console.error).finally(() => process.exit(0));

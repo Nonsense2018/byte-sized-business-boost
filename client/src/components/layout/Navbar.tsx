@@ -1,7 +1,7 @@
 // Top navigation bar - stays fixed at the top of the page with a blur effect
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { Store, User, Heart, Menu, X } from "lucide-react";
+import { Heart, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -23,9 +23,11 @@ export default function Navbar() {
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 group">
-          <div className="bg-primary text-primary-foreground p-1.5 rounded-lg group-hover:rotate-3 transition-transform">
-            <Store className="w-5 h-5" />
-          </div>
+          <img
+            src="/images/locallens-logo.png"
+            alt="LocalLens logo"
+            className="w-8 h-8 group-hover:rotate-3 transition-transform"
+          />
           <span className="font-serif text-xl font-bold tracking-tight text-primary">
             LocalLens
           </span>
